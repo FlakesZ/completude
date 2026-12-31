@@ -144,7 +144,7 @@ condicao_se_aplica <- function(dados, aplica) {
     cultura_positiva = entre(campo("CULTURA_ES"), "1", c("2", "3", "4")),
     # Entrada desconhecida (4) não é pós-óbito
     sem_pos_obito = entre(campo("TRATAMENTO"), as.character(1:5), "6"),
-    encerrado = !is.na(campo("SITUA_ENCE")),
+    encerrado = campo("SITUA_ENCE") %in% as.character(1:10),
     encerrado_transferencia = campo("SITUA_ENCE") %in% "5"
   )
 }
@@ -181,7 +181,12 @@ idade_sinan <- function(idade) {
 }
 
 ler_campo <- function(dados, campo) {
-  if (campo == "IDADE") ler_idade(dados[[campo]]) else limpar(dados[[campo]])
+  switch(campo,
+    IDADE = ler_idade(dados[[campo]]),
+    # O mesmo código aparece como 3 e como 03
+    SITUA_ENCE = por_valor(limpar(dados[[campo]]), function(x) sub("^0([0-9])$", "\\1", x)),
+    limpar(dados[[campo]])
+  )
 }
 
 # Em coluna numérica, "030" (30 minutos) virou 30: devolve os zeros. O 9 fica

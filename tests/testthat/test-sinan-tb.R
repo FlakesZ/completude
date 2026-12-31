@@ -99,3 +99,25 @@ test_that("número de filhos: 09 são nove, 99 é ignorado", {
   x <- completude(d, campos = "QTDFILVIVO")
   expect_equal(c(x$n_aplicavel, x$n_vazio, x$n_ignorado), c(4, 1, 1))
 })
+
+test_that("zero é falta de resposta, e 03 é o mesmo que 3", {
+  d <- data.frame(
+    FORMA = c("1", "1", "2", "0"), EXTRAPU1_N = c("0", "1", "0", "0"), HIV = c("0", "1", "2", "4"),
+    TRATAMENTO = "6", SITUA_ENCE = c("03", "0", "1", "3"), DT_ENCERRA = NA,
+    NU_IDADE_N = "4030", CS_ESCOL_N = "0"
+  )
+  x <- completude(d, regras = regras_sinan_tb())
+  confere <- function(campo, valores) {
+    expect_equal(unlist(x[x$campo == campo, c("n_aplicavel", "n_vazio", "n_ignorado", "n_invalido")], use.names = FALSE), valores)
+  }
+  confere("FORMA", c(4, 0, 1, 0))
+  confere("EXTRAPU1_N", c(1, 0, 1, 0))
+  confere("HIV", c(4, 0, 1, 0))
+  confere("SITUA_ENCE", c(4, 0, 1, 0))
+  confere("DT_ENCERRA", c(3, 3, 0, 0))
+  confere("CS_ESCOL_N", c(4, 0, 0, 0)) # sem escolaridade
+  k <- suppressMessages(inconsistencias(d, sistema = "SINAN-TB"))
+  expect_equal(k$n_inconsistente[k$regra == "pulmonar_com_local_extra"], 1)
+  pos <- k[k$regra == "pos_obito_sem_obito", ]
+  expect_equal(c(pos$n_avaliado, pos$n_inconsistente), c(3, 1))
+})

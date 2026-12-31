@@ -24,7 +24,7 @@ Valores de \code{aplica} usados aqui:
 \item \code{hiv_positivo}: \code{HIV} igual a 1;
 \item \code{cultura_positiva}: \code{CULTURA_ES} igual a 1;
 \item \code{sem_pos_obito}: tipo de entrada diferente de pós-óbito;
-\item \code{encerrado}: \code{SITUA_ENCE} preenchida;
+\item \code{encerrado}: \code{SITUA_ENCE} com código de 1 a 10;
 \item \code{encerrado_transferencia}: \code{SITUA_ENCE} igual a 5.
 }
 
@@ -32,9 +32,21 @@ Valores de \code{aplica} usados aqui:
 outros exames, "não realizado" conta como preenchido: a ficha diz o que
 aconteceu. Para medir oferta de exame, use outra conta.
 
-São do pacote: 9 como ignorado em \code{CS_RACA}, que as instruções não trazem; 4
-("idade gestacional ignorada") e 9 como ignorados em \code{CS_GESTANT}; e a condição
-\code{sem_pos_obito}.
+\strong{Zero é falta de resposta.} O dicionário não traz o código 0, mas os arquivos
+de 2010 a 2017 têm 0 onde os de 2018 em diante têm vazio. O pacote conta esse 0
+como ignorado, menos em \code{CS_ESCOL_N}, em que 0 é "sem escolaridade", e em
+\code{NU_CONTATO}, em que pode ser zero contatos: nesse campo, a falta de resposta
+nos anos antigos não aparece.
+
+\strong{Campos novos.} \code{POP_LIBER}, \code{POP_RUA}, \code{POP_SAUDE}, \code{POP_IMIG}, \code{BENEF_GOV},
+\code{AGRAVDROGA}, \code{AGRAVTABAC}, \code{ANT_RETRO} e \code{TEST_MOLEC} entraram na ficha depois
+de 2010. Nos primeiros anos, a incompletude perto de 100\% quer dizer que o
+campo ainda não era perguntado.
+
+A coluna \code{origem} diz \code{pacote} quando a condição ou um código de ignorado,
+fora o 0, é definição nossa: 9 em \code{CS_RACA}, \code{RAIOX_TORA}, \code{HISTOPATOL},
+\code{TEST_MOLEC} e \code{TEST_SENSI}; 99 em \code{EXTRAPU1_N}; 4 ("idade gestacional
+ignorada") e 9 em \code{CS_GESTANT}; e a condição \code{sem_pos_obito}.
 
 \code{SITUA_ENCE} vazia inclui casos ainda em tratamento. Nos anos recentes, a
 incompletude desse campo não é só falha de preenchimento.

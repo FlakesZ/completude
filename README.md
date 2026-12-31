@@ -111,6 +111,7 @@ sinasc_exemplo[x, ]
 - Campos criados depois, como `ESC2010`, aparecem vazios nos anos em que não existiam.
 - Causas mal definidas são só uma parte dos códigos *garbage*.
 - Algumas regras são definição do pacote, porque o dicionário oficial não as traz. A coluna `origem` das tabelas de regras mostra quais.
+- No SINAN, o código 0 conta como falta de resposta. O dicionário não o traz, mas é assim que os arquivos até 2017 marcam o vazio.
 - No SINAN, exame não realizado conta como preenchido: a ficha diz o que aconteceu.
 
 ## Licença

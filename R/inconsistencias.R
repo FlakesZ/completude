@@ -299,7 +299,7 @@ testes_inconsistencia <- list(
   ),
   "SINAN-TB" = list(
     pulmonar_com_local_extra = function(d) {
-      so_quando(ler_campo(d, "FORMA") == "1", !is.na(ler_campo(d, "EXTRAPU1_N")))
+      so_quando(ler_campo(d, "FORMA") == "1", ler_campo(d, "EXTRAPU1_N") %in% as.character(1:10))
     },
     extrapulmonar_com_baciloscopia = function(d) {
       so_quando(ler_campo(d, "FORMA") == "2", entre(ler_campo(d, "BACILOSC_E"), "1", c("2", "3", "4")))
@@ -314,13 +314,13 @@ testes_inconsistencia <- list(
       so_quando(ler_campo(d, "CULTURA_ES") %in% c("2", "3", "4"), ler_campo(d, "TEST_SENSI") %in% as.character(1:5))
     },
     resistente_sem_tbdr = function(d) {
-      so_quando(ler_campo(d, "TEST_SENSI") %in% c("1", "2", "3"), ler_campo(d, "SITUA_ENCE") != "7")
+      so_quando(ler_campo(d, "TEST_SENSI") %in% c("1", "2", "3"), informado(d, "SITUA_ENCE", regras_sinan_tb()) != "7")
     },
     pos_obito_sem_obito = function(d) {
-      so_quando(ler_campo(d, "TRATAMENTO") == "6" & !is.na(ler_campo(d, "SITUA_ENCE")), !ler_campo(d, "SITUA_ENCE") %in% c("3", "4"))
+      so_quando(ler_campo(d, "TRATAMENTO") == "6" & !is.na(informado(d, "SITUA_ENCE", regras_sinan_tb())), !informado(d, "SITUA_ENCE", regras_sinan_tb()) %in% c("3", "4"))
     },
     transferencia_sem_encerramento = function(d) {
-      encerramento <- ler_campo(d, "SITUA_ENCE")
+      encerramento <- informado(d, "SITUA_ENCE", regras_sinan_tb())
       so_quando(!is.na(encerramento) & encerramento != "5", ler_campo(d, "TRANSF") %in% as.character(1:4))
     },
     encerramento_antes_notificacao = function(d) ler_data(d$DT_ENCERRA) < ler_data(d$DT_NOTIFIC),
