@@ -7,6 +7,7 @@ output:
 params:
   geral: NULL
   causas: NULL
+  contradicoes: NULL
   por: NULL
   grupos: NULL
   causas_grupo: NULL
@@ -31,7 +32,7 @@ juntar <- function(x) do.call(paste, c(unname(as.list(x[params$por])), sep = " /
 
 ## Incompletude por campo
 
-Porcentagem de óbitos sem informação, contando só aqueles em que o campo se aplica. Os campos com pior preenchimento vêm primeiro.
+Porcentagem de registros sem informação, contando só aqueles em que o campo se aplica. Os campos com pior preenchimento vêm primeiro.
 
 ```{r}
 g <- params$geral
@@ -40,7 +41,7 @@ tabela(
   data.frame(rotulo(g$campo), numero(g$n_aplicavel, 0), numero(g$n_vazio, 0),
     numero(g$n_ignorado, 0), numero(g$incompletude),
     ifelse(is.na(g$classe), "–", as.character(g$classe))),
-  c("Campo", "Óbitos em que se aplica", "Vazio", "Ignorado", "Incompletude (%)", "Classe"),
+  c("Campo", "Registros em que se aplica", "Vazio", "Ignorado", "Incompletude (%)", "Classe"),
   "lrrrrl"
 )
 ```
@@ -53,21 +54,27 @@ if (nrow(i)) {
 }
 d <- max(g$n_indefinido)
 if (d > 0) {
-  cat("\nEm até ", numero(d, 0), " óbitos não deu para saber se algum campo se aplicava, por falta de idade, sexo, tipo de óbito ou causa. Eles ficaram fora da conta desse campo.\n", sep = "")
+  cat("\nEm até ", numero(d, 0), " registros não deu para saber se algum campo se aplicava, por falta da informação que decide isso (no SIM, idade, sexo, tipo de óbito ou causa). Eles ficaram fora da conta desse campo.\n", sep = "")
 }
 ```
 
-## Causas mal definidas
-
-Óbitos com causa básica em códigos R da CID-10, exceto R95.
-
-```{r}
+```{r, results = "asis", eval = !is.null(params$causas)}
+cat("\n## Causas mal definidas\n\nÓbitos com causa básica em códigos R da CID-10, exceto R95.\n\n")
 m <- params$causas
-tabela(
+print(tabela(
   data.frame(numero(m$n_obitos, 0), numero(m$n_sem_causa, 0),
     numero(m$n_mal_definida, 0), numero(m$mal_definidas)),
   c("Óbitos com causa", "Sem causa", "Mal definidas", "Mal definidas (%)"), "rrrr"
-)
+))
+```
+
+```{r, results = "asis", eval = !is.null(params$contradicoes)}
+cat("\n## Contradições entre campos\n\nRegistros em que dois campos não podem estar certos ao mesmo tempo. Vazios e ignorados não contam.\n\n")
+k <- params$contradicoes
+print(tabela(
+  data.frame(k$descricao, numero(k$n_avaliado, 0), numero(k$n_inconsistente, 0), numero(k$porcentagem, 2)),
+  c("Contradição", "Avaliados", "Com contradição", "Com contradição (%)"), "lrrr"
+))
 ```
 
 ```{r, results = "asis", eval = !is.null(params$por)}
@@ -81,7 +88,15 @@ largo <- sapply(chaves, function(k) {
   numero(parte$incompletude[match(campos, parte$campo)])
 })
 largo <- matrix(largo, nrow = length(campos))
-print(tabela(data.frame(campos, largo), c("Campo", chaves), paste0("l", strrep("r", length(chaves)))))
+# Muitos grupos não cabem em colunas: viram linhas
+if (length(chaves) > 10) {
+  print(tabela(data.frame(chaves, t(largo)), c("Grupo", campos), paste0("l", strrep("r", length(campos)))))
+} else {
+  print(tabela(data.frame(campos, largo), c("Campo", chaves), paste0("l", strrep("r", length(chaves)))))
+}
+```
+
+```{r, results = "asis", eval = !is.null(params$causas_grupo)}
 cat("\n\n### Causas mal definidas\n\n")
 y <- params$causas_grupo
 print(tabela(
@@ -93,7 +108,7 @@ print(tabela(
 ## Como ler
 
 - **Escala de Romero e Cunha:** excelente (menos de 5% de incompletude), bom (5% a menos de 10%), regular (10% a menos de 20%), ruim (20% a menos de 50%) e muito ruim (50% ou mais).
-- **Grupos pequenos** variam muito de um ano para o outro. Olhe o número de óbitos antes de comparar.
-- **Campo preenchido não quer dizer campo certo.** Este relatório mede falta de informação, não erro.
+- **Grupos pequenos** variam muito de um ano para o outro. Olhe o número de registros antes de comparar.
+- **Campo preenchido não quer dizer campo certo.** A falta de informação e as contradições não mostram todos os erros.
 
 Feito com o pacote completude `r utils::packageVersion("completude")`.

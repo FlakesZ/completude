@@ -8,28 +8,29 @@ relatorio_qualidade(
   dados,
   arquivo,
   por = NULL,
-  titulo = "Qualidade do preenchimento do SIM",
+  titulo = NULL,
   regras = regras_sim()
 )
 }
 \arguments{
-\item{dados}{\code{data.frame} com os microdados do SIM.}
+\item{dados}{\code{data.frame} com os microdados.}
 
 \item{arquivo}{Caminho do HTML a criar.}
 
 \item{por}{Nomes das colunas que definem os grupos, como \code{"CODMUNRES"}.
 O padrão, \code{NULL}, calcula para o conjunto todo.}
 
-\item{titulo}{Título do relatório.}
+\item{titulo}{Título do relatório. O padrão cita o sistema das regras usadas.}
 
-\item{regras}{Tabela no formato de \code{\link[=regras_sim]{regras_sim()}}.}
+\item{regras}{Tabela de regras: \code{\link[=regras_sim]{regras_sim()}}, \code{\link[=regras_sinasc]{regras_sinasc()}} ou outra no
+mesmo formato.}
 }
 \value{
 O caminho do arquivo, de forma invisível.
 }
 \description{
-Junta a incompletude de todos os campos e as causas mal definidas em uma
-página HTML. Precisa dos pacotes rmarkdown e knitr e do Pandoc, que já vem
+Junta a incompletude de todos os campos, as contradições entre campos e, no
+SIM, as causas mal definidas em uma página HTML. Precisa dos pacotes rmarkdown e knitr e do Pandoc, que já vem
 com o RStudio.
 }
 \examples{
