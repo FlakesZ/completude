@@ -5,8 +5,8 @@
 \alias{sim_exemplo}
 \title{Óbitos fictícios no formato do SIM}
 \format{
-\code{data.frame} com 1.000 linhas e as colunas de \code{\link[=regras_sim]{regras_sim()}}, mais
-\code{TIPOBITO} e \code{DTOBITO}, todas como texto e com os códigos do SIM.
+\code{data.frame} com 1.000 linhas, \code{TIPOBITO}, \code{DTOBITO} e a maior parte
+dos campos de \code{\link[=regras_sim]{regras_sim()}}, todos como texto e com os códigos do SIM.
 }
 \source{
 \code{data-raw/sim_exemplo.R}, no repositório do pacote.

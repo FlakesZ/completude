@@ -23,8 +23,13 @@ Valores possíveis de \code{aplica}:
 \item \code{cinco_anos}: não fetais com 5 anos ou mais;
 \item \code{fetal_ou_menor_1}: óbitos fetais ou de menores de 1 ano;
 \item \code{mulher_10_49}: mulheres de 10 a 49 anos;
-\item \code{causa_externa}: causa básica nos capítulos V, W, X ou Y da CID-10.
+\item \code{causa_externa}: causa básica com código V, W, X ou Y da CID-10.
 }
+
+As condições do SINASC, em \code{\link[=regras_sinasc]{regras_sinasc()}}, também podem ser usadas.
+
+Em \code{ignorado}, \code{UF0000} é um modelo, não um código: vale para qualquer
+município terminado em 0000 depois da UF, como \code{310000}.
 
 A coluna \code{origem} separa o que está escrito em documento oficial
 (\code{dicionario} ou \code{manual}) do que é definição deste pacote (\code{pacote}).

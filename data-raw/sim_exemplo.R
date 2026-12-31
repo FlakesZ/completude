@@ -44,4 +44,5 @@ sim_exemplo <- data.frame(
 )
 mulher <- sexo == "2" & !bebe & anos >= 10 & anos <= 49
 sim_exemplo$TPMORTEOCO <- ifelse(mulher, falta(sorteia(c("8", "4", "9"), c(.85, .05, .1)), .2), NA)
+sim_exemplo$OCUP[bebe | anos < 5] <- NA # ocupação só a partir dos 5 anos
 save(sim_exemplo, file = "data/sim_exemplo.rda", compress = "xz", version = 2)

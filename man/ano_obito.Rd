@@ -2,18 +2,20 @@
 % Please edit documentation in R/completude.R
 \name{ano_obito}
 \alias{ano_obito}
-\title{Ano do óbito}
+\title{Ano do óbito ou do nascimento}
 \usage{
 ano_obito(data)
 }
 \arguments{
-\item{data}{Vetor com a data do óbito no formato do SIM, \code{ddmmaaaa}.}
+\item{data}{Vetor com a data no formato do DATASUS, \code{ddmmaaaa}, como texto
+ou número. O zero à esquerda perdido (\code{1022020}) é reposto. Também aceita
+\code{Date}.}
 }
 \value{
 Vetor de inteiros; \code{NA} quando a data não é válida.
 }
 \description{
-Ano do óbito
+Ano do óbito ou do nascimento
 }
 \examples{
 ano_obito(c("01022020", "31129999x", NA))

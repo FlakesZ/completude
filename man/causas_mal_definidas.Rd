@@ -7,7 +7,7 @@
 causas_mal_definidas(dados, por = NULL, causa = "CAUSABAS")
 }
 \arguments{
-\item{dados}{\code{data.frame} com os microdados do SIM.}
+\item{dados}{\code{data.frame} com os microdados.}
 
 \item{por}{Nomes das colunas que definem os grupos, como \code{"CODMUNRES"}.
 O padrão, \code{NULL}, calcula para o conjunto todo.}

@@ -2,12 +2,12 @@
 % Please edit documentation in R/completude.R
 \name{completude}
 \alias{completude}
-\title{Incompletude dos campos do SIM}
+\title{Incompletude dos campos do SIM ou do SINASC}
 \usage{
 completude(dados, por = NULL, campos = NULL, regras = regras_sim())
 }
 \arguments{
-\item{dados}{\code{data.frame} com os microdados do SIM.}
+\item{dados}{\code{data.frame} com os microdados.}
 
 \item{por}{Nomes das colunas que definem os grupos, como \code{"CODMUNRES"}.
 O padrão, \code{NULL}, calcula para o conjunto todo.}
@@ -15,34 +15,44 @@ O padrão, \code{NULL}, calcula para o conjunto todo.}
 \item{campos}{Campos a avaliar. O padrão usa todos os campos de \code{regras}
 presentes em \code{dados}.}
 
-\item{regras}{Tabela no formato de \code{\link[=regras_sim]{regras_sim()}}.}
+\item{regras}{Tabela de regras: \code{\link[=regras_sim]{regras_sim()}}, \code{\link[=regras_sinasc]{regras_sinasc()}} ou outra no
+mesmo formato.}
 }
 \value{
 Um \code{data.frame} com uma linha por grupo e campo:
 \itemize{
-\item \code{n_aplicavel}: óbitos em que o campo se aplica (denominador);
+\item \code{n_aplicavel}: registros em que o campo se aplica (denominador);
 \item \code{n_vazio}, \code{n_ignorado}: sem valor, ou com código de ignorado;
 \item \code{n_invalido}: com código fora do dicionário. \strong{Não} entra na
 incompletude;
-\item \code{n_indefinido}: óbitos em que não dá para saber se o campo se aplica,
+\item \code{n_indefinido}: registros em que não dá para saber se o campo se aplica,
 como a idade ignorada. Ficam fora do denominador;
 \item \code{incompletude}: \code{100 * (n_vazio + n_ignorado) / n_aplicavel};
 \item \code{classe}: resultado de \code{\link[=classificar_completude]{classificar_completude()}}.
 }
 }
 \description{
-Calcula a porcentagem de óbitos sem informação em cada campo. O denominador
-só inclui os óbitos em que o campo se aplica: a idade da mãe, por exemplo,
+Calcula a porcentagem de registros sem informação em cada campo. O
+denominador só inclui os registros em que o campo se aplica: a idade da mãe, por exemplo,
 só é preenchida em óbitos fetais ou de menores de 1 ano.
 }
 \details{
 Use os dados como vêm do DATASUS, com os códigos originais. Dados já
 rotulados (por exemplo, por \code{microdatasus::process_sim()}) não servem,
 porque neles o ignorado já virou \code{NA}.
+
+O padrão são as regras do SIM. Para nascidos vivos, use
+\code{regras = regras_sinasc()}.
+
+Nomes de coluna em minúsculas são aceitos. Colunas lidas como número também,
+mas prefira ler tudo como texto: na idade do SIM, por exemplo, o número 9
+tanto pode ser ignorado como 9 minutos (\code{009}), e aqui conta como ignorado.
 }
 \examples{
 completude(sim_exemplo, campos = c("RACACOR", "ESC2010", "IDADEMAE"))
 
 sim_exemplo$ano <- ano_obito(sim_exemplo$DTOBITO)
 completude(sim_exemplo, por = "ano", campos = "ESC2010")
+
+completude(sinasc_exemplo, regras = regras_sinasc())
 }

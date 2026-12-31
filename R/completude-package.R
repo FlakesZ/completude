@@ -6,7 +6,18 @@
 #' Mil óbitos **inventados**, sorteados por script, para exemplos e testes. As
 #' porcentagens não descrevem lugar nem ano nenhum.
 #'
-#' @format `data.frame` com 1.000 linhas e as colunas de [regras_sim()], mais
-#'   `TIPOBITO` e `DTOBITO`, todas como texto e com os códigos do SIM.
+#' @format `data.frame` com 1.000 linhas, `TIPOBITO`, `DTOBITO` e a maior parte
+#'   dos campos de [regras_sim()], todos como texto e com os códigos do SIM.
 #' @source `data-raw/sim_exemplo.R`, no repositório do pacote.
 "sim_exemplo"
+
+#' Nascidos vivos fictícios no formato do SINASC
+#'
+#' Mil nascimentos **inventados**, sorteados por script, para exemplos e testes.
+#' As porcentagens não descrevem lugar nem ano nenhum. Alguns registros têm
+#' contradições de propósito, para os exemplos de [inconsistencias()].
+#'
+#' @format `data.frame` com 1.000 linhas, `DTNASC` e a maior parte dos campos de
+#'   [regras_sinasc()], todos como texto e com os códigos do SINASC.
+#' @source `data-raw/sinasc_exemplo.R`, no repositório do pacote.
+"sinasc_exemplo"

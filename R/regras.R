@@ -10,7 +10,12 @@
 #' - `cinco_anos`: não fetais com 5 anos ou mais;
 #' - `fetal_ou_menor_1`: óbitos fetais ou de menores de 1 ano;
 #' - `mulher_10_49`: mulheres de 10 a 49 anos;
-#' - `causa_externa`: causa básica nos capítulos V, W, X ou Y da CID-10.
+#' - `causa_externa`: causa básica com código V, W, X ou Y da CID-10.
+#'
+#' As condições do SINASC, em [regras_sinasc()], também podem ser usadas.
+#'
+#' Em `ignorado`, `UF0000` é um modelo, não um código: vale para qualquer
+#' município terminado em 0000 depois da UF, como `310000`.
 #'
 #' A coluna `origem` separa o que está escrito em documento oficial
 #' (`dicionario` ou `manual`) do que é definição deste pacote (`pacote`).
@@ -47,8 +52,8 @@ regras_sim <- function() {
     linha("ESC", "Escolaridade (anos)", "9", "1|2|3|4|5", "nao_fetal", "pacote"),
     linha("ESC2010", "Escolaridade (n\u00edvel)", "9", "0|1|2|3|4|5", "nao_fetal", "pacote"),
     linha("OCUP", "Ocupa\u00e7\u00e3o", "", "", "cinco_anos", "dicionario"),
-    linha("CODMUNRES", "Munic\u00edpio de resid\u00eancia", "", "", "todos", "pacote"),
-    linha("CODMUNOCOR", "Munic\u00edpio de ocorr\u00eancia", "", "", "todos", "pacote"),
+    linha("CODMUNRES", "Munic\u00edpio de resid\u00eancia", "UF0000", "", "todos", "pacote"),
+    linha("CODMUNOCOR", "Munic\u00edpio de ocorr\u00eancia", "UF0000", "", "todos", "pacote"),
     linha("LOCOCOR", "Local de ocorr\u00eancia", "9", "1|2|3|4|5|6", "todos", "dicionario"),
     linha("CAUSABAS", "Causa b\u00e1sica", "", "", "todos", "pacote"),
     linha("ASSISTMED", "Assist\u00eancia m\u00e9dica", "9", "1|2", "todos", "pacote"),
@@ -76,48 +81,93 @@ colunas_da_condicao <- list(
   cinco_anos = c("TIPOBITO", "IDADE"),
   fetal_ou_menor_1 = c("TIPOBITO", "IDADE"),
   mulher_10_49 = c("TIPOBITO", "SEXO", "IDADE"),
-  causa_externa = "CAUSABAS"
+  causa_externa = "CAUSABAS",
+  mae_com_serie = "ESCMAE2010",
+  com_prenatal = "CONSULTAS",
+  parto_cesareo = "PARTO",
+  com_anomalia = "IDANOMAL"
 )
 
-# TRUE, FALSE ou NA (não dá para saber) para cada óbito
+# TRUE, FALSE ou NA (não dá para saber) para cada registro
 condicao_se_aplica <- function(dados, aplica) {
-  n <- nrow(dados)
-  if (aplica == "todos") {
-    return(rep(TRUE, n))
-  }
-  if (aplica == "causa_externa") {
-    causa <- limpar(dados$CAUSABAS)
-    return(ifelse(is.na(causa), NA, grepl("^[VWXY]", toupper(causa))))
-  }
-  fetal <- limpar(dados$TIPOBITO)
-  fetal <- ifelse(fetal %in% c("1", "2"), fetal == "1", NA)
-  if (aplica == "nao_fetal") {
-    return(!fetal)
-  }
-  anos <- idade_em_anos(dados$IDADE)
+  campo <- function(nome) ler_campo(dados, nome)
+  fetal <- function() entre(campo("TIPOBITO"), "1", "2")
+  anos <- function() idade_em_anos(dados$IDADE)
   switch(aplica,
-    cinco_anos = !fetal & anos >= 5,
-    fetal_ou_menor_1 = fetal | anos < 1,
+    todos = rep(TRUE, nrow(dados)),
+    causa_externa = comeca_com(campo("CAUSABAS"), "^[VWXY]"),
+    nao_fetal = !fetal(),
+    cinco_anos = !fetal() & anos() >= 5,
+    fetal_ou_menor_1 = fetal() | anos() < 1,
     mulher_10_49 = {
-      sexo <- toupper(limpar(dados$SEXO))
-      mulher <- ifelse(sexo %in% c("1", "2", "M", "F"), sexo %in% c("2", "F"), NA)
-      !fetal & mulher & anos >= 10 & anos <= 49
-    }
+      idade <- anos()
+      !fetal() & eh_mulher(campo("SEXO")) & idade >= 10 & idade <= 49
+    },
+    mae_com_serie = entre(campo("ESCMAE2010"), c("1", "2", "3"), c("0", "4", "5")),
+    com_prenatal = entre(campo("CONSULTAS"), c("2", "3", "4"), "1"),
+    parto_cesareo = entre(campo("PARTO"), "2", "1"),
+    com_anomalia = entre(campo("IDANOMAL"), "1", "2")
   )
+}
+
+# TRUE se o valor está em `sim`, FALSE se está em `nao`, NA nos demais
+entre <- function(valor, sim, nao) {
+  ifelse(valor %in% c(sim, nao), valor %in% sim, NA)
+}
+
+eh_mulher <- function(sexo) entre(sexo, c("2", "F", "f"), c("1", "M", "m"))
+
+# grepl que devolve NA quando não há valor
+comeca_com <- function(valor, padrao) {
+  por_valor(valor, function(x) ifelse(is.na(x), NA, grepl(padrao, toupper(x), perl = TRUE)))
 }
 
 # Anos completos a partir da idade codificada do SIM. O primeiro dígito é a
 # unidade: 4 = anos, 5 = 100 anos ou mais, menores que 4 = menos de 1 ano.
 idade_em_anos <- function(idade) {
-  idade <- limpar(idade)
-  idade[idade %in% c("000", "999", "9") | !grepl("^[0-5][0-9]{2}$", idade)] <- NA
-  unidade <- substr(idade, 1, 1)
-  valor <- as.integer(substr(idade, 2, 3))
-  ifelse(unidade == "5", 100L + valor, ifelse(unidade == "4", valor, 0L))
+  por_valor(ler_idade(idade), function(idade) {
+    idade[idade %in% c("000", "999", "9") | !grepl("^[0-5][0-9]{2}$", idade)] <- NA
+    unidade <- substr(idade, 1, 1)
+    valor <- as.integer(substr(idade, 2, 3))
+    ifelse(unidade == "5", 100L + valor, ifelse(unidade == "4", valor, 0L))
+  })
 }
 
+ler_campo <- function(dados, campo) {
+  if (campo == "IDADE") ler_idade(dados[[campo]]) else limpar(dados[[campo]])
+}
+
+# Em coluna numérica, "030" (30 minutos) virou 30: devolve os zeros. O 9 fica
+# como está, porque é o código de ignorado do dicionário.
+ler_idade <- function(idade) {
+  numero <- is.numeric(idade)
+  idade <- limpar(idade)
+  if (!numero) {
+    return(idade)
+  }
+  por_valor(idade, function(x) {
+    curto <- !is.na(x) & x != "9" & grepl("^[0-9]{1,2}$", x)
+    x[curto] <- sprintf("%03d", as.integer(x[curto]))
+    x
+  })
+}
+
+# Texto sem espaços; vazio vira NA
 limpar <- function(x) {
-  x <- trimws(as.character(x))
-  x[!is.na(x) & x == ""] <- NA
-  x
+  por_valor(x, function(x) {
+    # as.character(500000) daria "5e+05"
+    if (is.double(x) && !is.object(x)) {
+      x <- ifelse(is.na(x), NA, formatC(x, format = "fg", digits = 15))
+    }
+    x <- trimws(as.character(x))
+    x[!is.na(x) & x == ""] <- NA
+    x
+  })
+}
+
+# Aplica f só aos valores distintos. Em microdados eles se repetem muito, e
+# isso é bem mais rápido do que passar por todas as linhas.
+por_valor <- function(x, f) {
+  distintos <- unique(x)
+  f(distintos)[match(x, distintos)]
 }
