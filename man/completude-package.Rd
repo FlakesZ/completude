@@ -3,9 +3,9 @@
 \docType{package}
 \name{completude-package}
 \alias{completude-package}
-\title{completude: Qualidade do Preenchimento de Dados do SIM}
+\title{completude: Qualidade do Preenchimento de Dados do SIM e do SINASC}
 \description{
-Mede a qualidade do preenchimento dos microdados do Sistema de Informações sobre Mortalidade (SIM). Calcula a incompletude de cada campo, separando vazio de ignorado e contando só os óbitos em que o campo se aplica, classifica o resultado na escala de Romero e Cunha e calcula a proporção de causas mal definidas. Trabalha com arquivos já baixados.
+Mede a qualidade do preenchimento dos microdados do Sistema de Informações sobre Mortalidade (SIM) e do Sistema de Informações sobre Nascidos Vivos (SINASC). Calcula a incompletude de cada campo, separando vazio de ignorado e contando só os registros em que o campo se aplica, classifica o resultado na escala de Romero e Cunha, conta contradições entre campos e calcula a proporção de causas mal definidas. Trabalha com arquivos já baixados.
 }
 \seealso{
 Useful links:
