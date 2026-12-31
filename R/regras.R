@@ -18,10 +18,16 @@
 #' município terminado em 0000 depois da UF, como `310000`.
 #'
 #' A coluna `origem` separa o que está escrito em documento oficial
-#' (`dicionario` ou `manual`) do que é definição deste pacote (`pacote`).
-#' As faixas `mulher_10_49` e `causa_externa` são definições do pacote: o
-#' dicionário fala em "mulher fértil", sem dar idades, e não condiciona os
-#' campos de causa externa.
+#' (`dicionario`, `manual` ou `portaria`) do que é definição deste pacote
+#' (`pacote`).
+#'
+#' O dicionário e o manual pedem `TPMORTEOCO` em óbito de "mulher fértil", sem
+#' dar idades. A faixa de 10 a 49 anos vem da Portaria 1.119/2008, que regula a
+#' vigilância de óbitos maternos. Estudos internacionais costumam usar 15 a 49
+#' anos: cuidado ao comparar.
+#'
+#' A condição `causa_externa` é definição do pacote: o dicionário não condiciona
+#' esses campos.
 #'
 #' Também são do pacote os códigos de ignorado que o dicionário não traz: 000 e
 #' 999 na idade, 0 e 99 na idade da mãe, 99 em semanas de gestação e 0 e 9999 no
@@ -33,6 +39,9 @@
 #' @references
 #' Ministério da Saúde. Dicionário de dados do SIM, 2025.
 #' <https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/Dicionario_SIM_2025.pdf>
+#'
+#' Ministério da Saúde. Portaria nº 1.119, de 5 de junho de 2008, art. 2º, § 3º.
+#' <https://bvsms.saude.gov.br/bvs/saudelegis/gm/2008/prt1119_05_06_2008.html>
 #'
 #' Ministério da Saúde. Declaração de Óbito: manual de instruções para
 #' preenchimento. Brasília, 2022.
@@ -71,7 +80,7 @@ regras_sim <- function() {
     linha("PARTO", "Tipo de parto", "9", "1|2", "fetal_ou_menor_1", "manual"),
     linha("OBITOPARTO", "Morte em rela\u00e7\u00e3o ao parto", "9", "1|2|3", "fetal_ou_menor_1", "manual"),
     linha("PESO", "Peso ao nascer", "0|0000|9999", "", "fetal_ou_menor_1", "pacote"),
-    linha("TPMORTEOCO", "Morte na gravidez, parto ou puerp\u00e9rio", "9", "1|2|3|4|5|8", "mulher_10_49", "pacote"),
+    linha("TPMORTEOCO", "Morte na gravidez, parto ou puerp\u00e9rio", "9", "1|2|3|4|5|8", "mulher_10_49", "portaria"),
     linha("CIRCOBITO", "Circunst\u00e2ncia da morte", "9", "1|2|3|4", "causa_externa", "pacote"),
     linha("ACIDTRAB", "Acidente de trabalho", "9", "1|2", "causa_externa", "pacote"),
     linha("FONTE", "Fonte da informa\u00e7\u00e3o", "9", "1|2|3|4", "causa_externa", "pacote")

@@ -1,3 +1,8 @@
+# completude (em desenvolvimento)
+
+* A faixa de 10 a 49 anos de `TPMORTEOCO` passa a ter origem `portaria`
+  (Portaria 1.119/2008 do Ministério da Saúde). Os números não mudam.
+
 # completude 0.2.0
 
 ## Novidades

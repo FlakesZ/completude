@@ -62,7 +62,7 @@ test_that("limites das faixas de semanas e consultas", {
 test_that("tabelas de regras são bem formadas", {
   for (regras in list(regras_sim(), regras_sinasc())) {
     expect_false(anyDuplicated(regras$campo) > 0)
-    expect_true(all(regras$origem %in% c("dicionario", "manual", "pacote")))
+    expect_true(all(regras$origem %in% c("dicionario", "manual", "portaria", "pacote")))
     expect_true(all(regras$aplica %in% names(colunas_da_condicao)))
     # Nenhum código é válido e ignorado ao mesmo tempo
     expect_false(any(mapply(function(a, b) any(separar(a) %in% separar(b)), regras$ignorado, regras$valido)))

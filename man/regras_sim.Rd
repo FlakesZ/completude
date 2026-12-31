@@ -32,10 +32,16 @@ Em \code{ignorado}, \code{UF0000} é um modelo, não um código: vale para qualq
 município terminado em 0000 depois da UF, como \code{310000}.
 
 A coluna \code{origem} separa o que está escrito em documento oficial
-(\code{dicionario} ou \code{manual}) do que é definição deste pacote (\code{pacote}).
-As faixas \code{mulher_10_49} e \code{causa_externa} são definições do pacote: o
-dicionário fala em "mulher fértil", sem dar idades, e não condiciona os
-campos de causa externa.
+(\code{dicionario}, \code{manual} ou \code{portaria}) do que é definição deste pacote
+(\code{pacote}).
+
+O dicionário e o manual pedem \code{TPMORTEOCO} em óbito de "mulher fértil", sem
+dar idades. A faixa de 10 a 49 anos vem da Portaria 1.119/2008, que regula a
+vigilância de óbitos maternos. Estudos internacionais costumam usar 15 a 49
+anos: cuidado ao comparar.
+
+A condição \code{causa_externa} é definição do pacote: o dicionário não condiciona
+esses campos.
 
 Também são do pacote os códigos de ignorado que o dicionário não traz: 000 e
 999 na idade, 0 e 99 na idade da mãe, 99 em semanas de gestação e 0 e 9999 no
@@ -52,6 +58,9 @@ regras$aplica[regras$campo == "OCUP"] <- "nao_fetal"
 \references{
 Ministério da Saúde. Dicionário de dados do SIM, 2025.
 \url{https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/Dicionario_SIM_2025.pdf}
+
+Ministério da Saúde. Portaria nº 1.119, de 5 de junho de 2008, art. 2º, § 3º.
+\url{https://bvsms.saude.gov.br/bvs/saudelegis/gm/2008/prt1119_05_06_2008.html}
 
 Ministério da Saúde. Declaração de Óbito: manual de instruções para
 preenchimento. Brasília, 2022.

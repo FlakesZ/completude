@@ -1,6 +1,6 @@
 Package: completude
 Title: Qualidade do Preenchimento de Dados do SIM e do SINASC
-Version: 0.2.0
+Version: 0.2.0.9000
 Authors@R: 
     person("Walis Martins", "Ribeiro Junior", role = c("aut", "cre", "cph"),
            email = "163164177+FlakesZ@users.noreply.github.com")
