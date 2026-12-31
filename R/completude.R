@@ -272,10 +272,10 @@ conferir_sistema <- function(dados, regras) {
   colunas <- toupper(names(dados))
   if (sistema_das_regras(regras) == "SINASC") {
     if ("TIPOBITO" %in% colunas && !any(c("LOCNASC", "CODMUNNASC") %in% colunas)) {
-      stop("Os dados parecem do SIM. Use `regras = regras_sim()`.", call. = FALSE)
+      stop("Os dados parecem do SIM. Use `regras = regras_sim()` ou `sistema = \"SIM\"`.", call. = FALSE)
     }
   } else if (!"TIPOBITO" %in% colunas && any(c("LOCNASC", "CODMUNNASC") %in% colunas)) {
-    stop("Os dados parecem do SINASC. Use `regras = regras_sinasc()`.", call. = FALSE)
+    stop("Os dados parecem do SINASC. Use `regras = regras_sinasc()` ou `sistema = \"SINASC\"`.", call. = FALSE)
   }
 }
 

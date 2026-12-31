@@ -23,6 +23,10 @@
 #' dicionário fala em "mulher fértil", sem dar idades, e não condiciona os
 #' campos de causa externa.
 #'
+#' Também são do pacote os códigos de ignorado que o dicionário não traz: 000 e
+#' 999 na idade, 0 e 99 na idade da mãe, 99 em semanas de gestação e 0 e 9999 no
+#' peso. A condição desses campos vem dos documentos.
+#'
 #' @return Um `data.frame` com uma linha por campo e as colunas `campo`,
 #'   `rotulo`, `ignorado` e `valido` (códigos separados por `|`; vazio quando
 #'   não há), `aplica` e `origem`.
@@ -47,7 +51,7 @@ regras_sim <- function() {
   rbind(
     linha("SEXO", "Sexo", "0|9|I", "1|2|M|F", "todos", "dicionario"),
     linha("RACACOR", "Ra\u00e7a/cor", "9", "1|2|3|4|5", "todos", "pacote"),
-    linha("IDADE", "Idade", "000|999|9", "", "nao_fetal", "dicionario"),
+    linha("IDADE", "Idade", "000|999|9", "", "nao_fetal", "pacote"),
     linha("ESTCIV", "Situa\u00e7\u00e3o conjugal", "9", "1|2|3|4|5", "nao_fetal", "pacote"),
     linha("ESC", "Escolaridade (anos)", "9", "1|2|3|4|5", "nao_fetal", "pacote"),
     linha("ESC2010", "Escolaridade (n\u00edvel)", "9", "0|1|2|3|4|5", "nao_fetal", "pacote"),
@@ -58,15 +62,15 @@ regras_sim <- function() {
     linha("CAUSABAS", "Causa b\u00e1sica", "", "", "todos", "pacote"),
     linha("ASSISTMED", "Assist\u00eancia m\u00e9dica", "9", "1|2", "todos", "pacote"),
     linha("NECROPSIA", "Necropsia", "9", "1|2", "todos", "pacote"),
-    linha("IDADEMAE", "Idade da m\u00e3e", "0|00|99", "", "fetal_ou_menor_1", "manual"),
+    linha("IDADEMAE", "Idade da m\u00e3e", "0|00|99", "", "fetal_ou_menor_1", "pacote"),
     linha("ESCMAE", "Escolaridade da m\u00e3e (anos)", "9", "1|2|3|4|5", "fetal_ou_menor_1", "manual"),
     linha("ESCMAE2010", "Escolaridade da m\u00e3e (n\u00edvel)", "9", "0|1|2|3|4|5", "fetal_ou_menor_1", "manual"),
     linha("OCUPMAE", "Ocupa\u00e7\u00e3o da m\u00e3e", "", "", "fetal_ou_menor_1", "manual"),
     linha("GRAVIDEZ", "Tipo de gravidez", "9", "1|2|3", "fetal_ou_menor_1", "manual"),
-    linha("SEMAGESTAC", "Semanas de gesta\u00e7\u00e3o", "9|99", "", "fetal_ou_menor_1", "manual"),
+    linha("SEMAGESTAC", "Semanas de gesta\u00e7\u00e3o", "9|99", "", "fetal_ou_menor_1", "pacote"),
     linha("PARTO", "Tipo de parto", "9", "1|2", "fetal_ou_menor_1", "manual"),
     linha("OBITOPARTO", "Morte em rela\u00e7\u00e3o ao parto", "9", "1|2|3", "fetal_ou_menor_1", "manual"),
-    linha("PESO", "Peso ao nascer", "0|0000|9999", "", "fetal_ou_menor_1", "manual"),
+    linha("PESO", "Peso ao nascer", "0|0000|9999", "", "fetal_ou_menor_1", "pacote"),
     linha("TPMORTEOCO", "Morte na gravidez, parto ou puerp\u00e9rio", "9", "1|2|3|4|5|8", "mulher_10_49", "pacote"),
     linha("CIRCOBITO", "Circunst\u00e2ncia da morte", "9", "1|2|3|4", "causa_externa", "pacote"),
     linha("ACIDTRAB", "Acidente de trabalho", "9", "1|2", "causa_externa", "pacote"),

@@ -29,6 +29,9 @@
   colunas repetidas. Agora dá erro.
 * A regra do município ignorado não aparecia em `regras_sim()`. Agora aparece,
   como `UF0000`, e pode ser mudada.
+  Tabelas de regras salvas da versão 0.1.0 precisam dessa mudança.
+* Em `regras_sim()`, quatro campos com códigos de ignorado definidos por nós
+  passaram a ter origem `pacote`.
 * Em `sim_exemplo`, menores de 5 anos não têm mais ocupação.
 
 # completude 0.1.0

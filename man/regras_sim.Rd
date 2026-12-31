@@ -36,6 +36,10 @@ A coluna \code{origem} separa o que está escrito em documento oficial
 As faixas \code{mulher_10_49} e \code{causa_externa} são definições do pacote: o
 dicionário fala em "mulher fértil", sem dar idades, e não condiciona os
 campos de causa externa.
+
+Também são do pacote os códigos de ignorado que o dicionário não traz: 000 e
+999 na idade, 0 e 99 na idade da mãe, 99 em semanas de gestação e 0 e 9999 no
+peso. A condição desses campos vem dos documentos.
 }
 \examples{
 head(regras_sim())

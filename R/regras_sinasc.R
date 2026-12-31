@@ -23,6 +23,11 @@
 #' - a condição `com_prenatal`: o manual manda pôr 0 em consultas quando não
 #'   houve pré-natal, mas não diz o que fazer com o mês de início.
 #'
+#' Em `SEMAGESTAC`, o denominador são todos os nascimentos. O manual (p. 31) só
+#' exige escrever o número de semanas quando a data da última menstruação é
+#' ignorada, então um vazio pode ser de quem tinha essa data. Veja também
+#' `GESTACAO`.
+#'
 #' `QTDFILVIVO` e `QTDFILMORT` ficaram de fora: os documentos não dão código de
 #' ignorado e não dá para separar vazio de zero.
 #'

@@ -36,6 +36,11 @@ em sexo (o dicionário só traz o 0);
 houve pré-natal, mas não diz o que fazer com o mês de início.
 }
 
+Em \code{SEMAGESTAC}, o denominador são todos os nascimentos. O manual (p. 31) só
+exige escrever o número de semanas quando a data da última menstruação é
+ignorada, então um vazio pode ser de quem tinha essa data. Veja também
+\code{GESTACAO}.
+
 \code{QTDFILVIVO} e \code{QTDFILMORT} ficaram de fora: os documentos não dão código de
 ignorado e não dá para separar vazio de zero.
 
