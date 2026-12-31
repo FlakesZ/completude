@@ -1,0 +1,99 @@
+---
+title: "`r params$titulo`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+output:
+  html_document:
+    toc: true
+params:
+  geral: NULL
+  causas: NULL
+  por: NULL
+  grupos: NULL
+  causas_grupo: NULL
+  regras: NULL
+  titulo: "Qualidade do preenchimento do SIM"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+numero <- function(x, casas = 1) {
+  ifelse(is.na(x), "–", formatC(x, format = "f", digits = casas, big.mark = ".", decimal.mark = ","))
+}
+rotulo <- function(campo) {
+  if (is.null(params$regras$rotulo)) return(campo)
+  paste0(params$regras$rotulo[match(campo, params$regras$campo)], " (", campo, ")")
+}
+tabela <- function(x, nomes, alinhar) {
+  knitr::kable(x, col.names = nomes, align = strsplit(alinhar, "")[[1]], row.names = FALSE)
+}
+juntar <- function(x) do.call(paste, c(unname(as.list(x[params$por])), sep = " / "))
+```
+
+## Incompletude por campo
+
+Porcentagem de óbitos sem informação, contando só aqueles em que o campo se aplica. Os campos com pior preenchimento vêm primeiro.
+
+```{r}
+g <- params$geral
+g <- g[order(-g$incompletude, na.last = TRUE), ]
+tabela(
+  data.frame(rotulo(g$campo), numero(g$n_aplicavel, 0), numero(g$n_vazio, 0),
+    numero(g$n_ignorado, 0), numero(g$incompletude),
+    ifelse(is.na(g$classe), "–", as.character(g$classe))),
+  c("Campo", "Óbitos em que se aplica", "Vazio", "Ignorado", "Incompletude (%)", "Classe"),
+  "lrrrrl"
+)
+```
+
+```{r, results = "asis"}
+i <- g[g$n_invalido > 0, ]
+if (nrow(i)) {
+  cat("\n**Códigos fora do dicionário** (não entram na incompletude): ",
+    paste0(i$campo, " (", numero(i$n_invalido, 0), ")", collapse = ", "), ".\n", sep = "")
+}
+d <- max(g$n_indefinido)
+if (d > 0) {
+  cat("\nEm até ", numero(d, 0), " óbitos não deu para saber se algum campo se aplicava, por falta de idade, sexo, tipo de óbito ou causa. Eles ficaram fora da conta desse campo.\n", sep = "")
+}
+```
+
+## Causas mal definidas
+
+Óbitos com causa básica em códigos R da CID-10, exceto R95.
+
+```{r}
+m <- params$causas
+tabela(
+  data.frame(numero(m$n_obitos, 0), numero(m$n_sem_causa, 0),
+    numero(m$n_mal_definida, 0), numero(m$mal_definidas)),
+  c("Óbitos com causa", "Sem causa", "Mal definidas", "Mal definidas (%)"), "rrrr"
+)
+```
+
+```{r, results = "asis", eval = !is.null(params$por)}
+cat("\n## Por grupo: ", paste(params$por, collapse = ", "), "\n\n### Incompletude (%)\n\n", sep = "")
+x <- params$grupos
+chave <- juntar(x)
+chaves <- unique(chave)
+campos <- unique(x$campo)
+largo <- sapply(chaves, function(k) {
+  parte <- x[chave == k, ]
+  numero(parte$incompletude[match(campos, parte$campo)])
+})
+largo <- matrix(largo, nrow = length(campos))
+print(tabela(data.frame(campos, largo), c("Campo", chaves), paste0("l", strrep("r", length(chaves)))))
+cat("\n\n### Causas mal definidas\n\n")
+y <- params$causas_grupo
+print(tabela(
+  data.frame(juntar(y), numero(y$n_obitos, 0), numero(y$n_mal_definida, 0), numero(y$mal_definidas)),
+  c("Grupo", "Óbitos com causa", "Mal definidas", "Mal definidas (%)"), "lrrr"
+))
+```
+
+## Como ler
+
+- **Escala de Romero e Cunha:** excelente (menos de 5% de incompletude), bom (5% a menos de 10%), regular (10% a menos de 20%), ruim (20% a menos de 50%) e muito ruim (50% ou mais).
+- **Grupos pequenos** variam muito de um ano para o outro. Olhe o número de óbitos antes de comparar.
+- **Campo preenchido não quer dizer campo certo.** Este relatório mede falta de informação, não erro.
+
+Feito com o pacote completude `r utils::packageVersion("completude")`.
