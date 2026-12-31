@@ -4,7 +4,12 @@
 \alias{inconsistencias}
 \title{Contradições entre campos}
 \usage{
-inconsistencias(dados, por = NULL, sistema = c("SIM", "SINASC"), regras = NULL)
+inconsistencias(
+  dados,
+  por = NULL,
+  sistema = c("SIM", "SINASC", "SINAN-TB"),
+  regras = NULL
+)
 }
 \arguments{
 \item{dados}{\code{data.frame} com os microdados.}
@@ -12,7 +17,7 @@ inconsistencias(dados, por = NULL, sistema = c("SIM", "SINASC"), regras = NULL)
 \item{por}{Nomes das colunas que definem os grupos, como \code{"CODMUNRES"}.
 O padrão, \code{NULL}, calcula para o conjunto todo.}
 
-\item{sistema}{\code{"SIM"} ou \code{"SINASC"}.}
+\item{sistema}{\code{"SIM"}, \code{"SINASC"} ou \code{"SINAN-TB"}.}
 
 \item{regras}{Nomes das regras a usar, da coluna \code{regra} de
 \code{\link[=regras_inconsistencia]{regras_inconsistencia()}}. O padrão usa todas as que têm as colunas
@@ -35,6 +40,10 @@ informação.
 \details{
 Uma contradição mostra que há erro em um dos campos, mas não diz em qual.
 Campos vazios ou ignorados não contam como contradição.
+
+Os arquivos públicos do SIM e do SINASC já saem do DATASUS com boa parte
+dessas contradições corrigida. A função rende mais em bases locais, antes do
+envio, e no SINAN.
 }
 \examples{
 inconsistencias(sim_exemplo)

@@ -28,8 +28,9 @@
 #' ignorada, então um vazio pode ser de quem tinha essa data. Veja também
 #' `GESTACAO`.
 #'
-#' `QTDFILVIVO` e `QTDFILMORT` ficaram de fora: os documentos não dão código de
-#' ignorado e não dá para separar vazio de zero.
+#' Em `QTDFILVIVO` e `QTDFILMORT`, o manual (p. 31) manda escrever 00 quando não
+#' há filhos e dois traços quando não se sabe. Por isso, vazio conta como falta.
+#' O 99 como ignorado é do pacote.
 #'
 #' Muitos campos, como `ESCMAE2010`, `SEMAGESTAC` e `STCESPARTO`, não existem
 #' nos arquivos mais antigos. Se você juntar anos em uma tabela só, os
@@ -72,6 +73,8 @@ regras_sinasc <- function() {
     linha("ESCMAE", "Escolaridade da m\u00e3e (anos)", "9", "1|2|3|4|5", "todos", "dicionario"),
     linha("ESCMAE2010", "Escolaridade da m\u00e3e (n\u00edvel)", "9", "0|1|2|3|4|5", "todos", "manual"),
     linha("SERIESCMAE", "S\u00e9rie escolar da m\u00e3e", "", "1|2|3|4|5|6|7|8", "mae_com_serie", "manual"),
+    linha("QTDFILVIVO", "Filhos vivos", "99", "", "todos", "pacote"),
+    linha("QTDFILMORT", "Filhos mortos e perdas", "99", "", "todos", "pacote"),
     linha("RACACORMAE", "Ra\u00e7a/cor da m\u00e3e", "9", "1|2|3|4|5", "todos", "pacote"),
     linha("CODOCUPMAE", "Ocupa\u00e7\u00e3o da m\u00e3e", "", "", "todos", "pacote"),
     linha("GRAVIDEZ", "Tipo de gravidez", "9", "1|2|3", "todos", "dicionario"),

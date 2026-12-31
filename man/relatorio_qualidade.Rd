@@ -22,16 +22,16 @@ O padrão, \code{NULL}, calcula para o conjunto todo.}
 
 \item{titulo}{Título do relatório. O padrão cita o sistema das regras usadas.}
 
-\item{regras}{Tabela de regras: \code{\link[=regras_sim]{regras_sim()}}, \code{\link[=regras_sinasc]{regras_sinasc()}} ou outra no
-mesmo formato.}
+\item{regras}{Tabela de regras: \code{\link[=regras_sim]{regras_sim()}}, \code{\link[=regras_sinasc]{regras_sinasc()}},
+\code{\link[=regras_sinan_tb]{regras_sinan_tb()}} ou outra no mesmo formato.}
 }
 \value{
 O caminho do arquivo, de forma invisível.
 }
 \description{
 Junta a incompletude de todos os campos, as contradições entre campos e, no
-SIM, as causas mal definidas em uma página HTML. Precisa dos pacotes rmarkdown e knitr e do Pandoc, que já vem
-com o RStudio.
+SIM, as causas mal definidas em uma página HTML. Precisa dos pacotes
+rmarkdown e knitr e do Pandoc, que já vem com o RStudio.
 }
 \examples{
 \dontrun{

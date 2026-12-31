@@ -26,7 +26,8 @@ Valores possíveis de \code{aplica}:
 \item \code{causa_externa}: causa básica com código V, W, X ou Y da CID-10.
 }
 
-As condições do SINASC, em \code{\link[=regras_sinasc]{regras_sinasc()}}, também podem ser usadas.
+As condições de \code{\link[=regras_sinasc]{regras_sinasc()}} e \code{\link[=regras_sinan_tb]{regras_sinan_tb()}} também podem ser
+usadas.
 
 Em \code{ignorado}, \code{UF0000} é um modelo, não um código: vale para qualquer
 município terminado em 0000 depois da UF, como \code{310000}.
@@ -46,6 +47,10 @@ esses campos.
 Também são do pacote os códigos de ignorado que o dicionário não traz: 000 e
 999 na idade, 0 e 99 na idade da mãe, 99 em semanas de gestação e 0 e 9999 no
 peso. A condição desses campos vem dos documentos.
+
+Em \code{QTDFILVIVO} e \code{QTDFILMORT}, o dicionário diz "9 - ignorado", mas o campo
+tem dois dígitos. Nos arquivos de Minas Gerais de 2022, tanto 09 quanto 99
+aparecem, e 99 é bem mais comum. Aqui, 09 são nove filhos e 99 é ignorado.
 }
 \examples{
 head(regras_sim())

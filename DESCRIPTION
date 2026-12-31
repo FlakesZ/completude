@@ -1,16 +1,18 @@
 Package: completude
-Title: Qualidade do Preenchimento de Dados do SIM e do SINASC
-Version: 0.2.0.9000
+Title: Qualidade do Preenchimento de Dados do SIM, SINASC e SINAN
+Version: 0.3.0
 Authors@R: 
     person("Walis Martins", "Ribeiro Junior", role = c("aut", "cre", "cph"),
-           email = "163164177+FlakesZ@users.noreply.github.com")
-Description: Mede a qualidade do preenchimento dos microdados do Sistema de
-    Informações sobre Mortalidade (SIM) e do Sistema de Informações sobre
-    Nascidos Vivos (SINASC). Calcula a incompletude de cada campo, separando
-    vazio de ignorado e contando só os registros em que o campo se aplica,
-    classifica o resultado na escala de Romero e Cunha, conta contradições
-    entre campos e calcula a proporção de causas mal definidas. Trabalha com
-    arquivos já baixados.
+           email = "walismartins71@gmail.com")
+Description: Mede a qualidade do preenchimento dos microdados de saúde do Brasil:
+    Sistema de Informações sobre Mortalidade (SIM), Sistema de Informações
+    sobre Nascidos Vivos (SINASC) e notificações de tuberculose do Sistema de
+    Informação de Agravos de Notificação (SINAN). Calcula a incompletude de
+    cada campo, separando vazio de ignorado e contando só os registros em que o
+    campo se aplica, classifica o resultado na escala de Romero e Cunha (2006)
+    <doi:10.1590/S0102-311X2006000300022>, conta contradições entre campos e
+    calcula a proporção de causas mal definidas. Trabalha com arquivos já
+    baixados.
 License: MIT + file LICENSE
 URL: https://github.com/FlakesZ/completude
 BugReports: https://github.com/FlakesZ/completude/issues

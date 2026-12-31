@@ -4,10 +4,10 @@
 \alias{regras_inconsistencia}
 \title{Regras de contradição entre campos}
 \usage{
-regras_inconsistencia(sistema = c("SIM", "SINASC"))
+regras_inconsistencia(sistema = c("SIM", "SINASC", "SINAN-TB"))
 }
 \arguments{
-\item{sistema}{\code{"SIM"} ou \code{"SINASC"}.}
+\item{sistema}{\code{"SIM"}, \code{"SINASC"} ou \code{"SINAN-TB"}.}
 }
 \value{
 Um \code{data.frame} com as colunas \code{regra}, \code{descricao}, \code{colunas}
@@ -28,5 +28,6 @@ SIM: Ministério da Saúde. Manual de instruções para o preenchimento da
 Declaração de Óbito. 4ª ed. Brasília, 2011.
 \url{https://www.saude.pr.gov.br/sites/default/arquivos_restritos/files/documento/2020-04/manual_instr_preench_do_2011_jan.pdf}
 
-SINASC: os documentos citados em \code{\link[=regras_sinasc]{regras_sinasc()}}.
+SINASC e SINAN: os documentos citados em \code{\link[=regras_sinasc]{regras_sinasc()}} e
+\code{\link[=regras_sinan_tb]{regras_sinan_tb()}}.
 }

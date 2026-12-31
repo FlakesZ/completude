@@ -1,8 +1,8 @@
 #' Relatório de qualidade em HTML
 #'
 #' Junta a incompletude de todos os campos, as contradições entre campos e, no
-#' SIM, as causas mal definidas em uma página HTML. Precisa dos pacotes rmarkdown e knitr e do Pandoc, que já vem
-#' com o RStudio.
+#' SIM, as causas mal definidas em uma página HTML. Precisa dos pacotes
+#' rmarkdown e knitr e do Pandoc, que já vem com o RStudio.
 #'
 #' @inheritParams completude
 #' @param arquivo Caminho do HTML a criar.
@@ -21,11 +21,12 @@ relatorio_qualidade <- function(dados, arquivo, por = NULL,
       stop("Instale o pacote ", pacote, " para gerar o relat\u00f3rio.", call. = FALSE)
     }
   }
-  sistema <- sistema_das_regras(conferir_regras(regras))
+  conferir_dados(dados, por)
+  sistema <- conferir_sistema(dados, conferir_regras(regras))
   if (is.null(titulo)) {
     titulo <- paste("Qualidade do preenchimento do", sistema)
   }
-  # O SINASC não tem causa básica
+  # Só o SIM tem causa básica
   tem_causa <- sistema == "SIM" && "CAUSABAS" %in% toupper(names(dados))
   # Calcula antes, para que um erro nos dados apareça sem passar pelo knitr
   itens <- list(

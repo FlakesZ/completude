@@ -1,4 +1,4 @@
-#' Incompletude dos campos do SIM ou do SINASC
+#' Incompletude dos campos do SIM, do SINASC ou do SINAN
 #'
 #' Calcula a porcentagem de registros sem informação em cada campo. O
 #' denominador só inclui os registros em que o campo se aplica: a idade da mãe, por exemplo,
@@ -9,7 +9,7 @@
 #' porque neles o ignorado já virou `NA`.
 #'
 #' O padrão são as regras do SIM. Para nascidos vivos, use
-#' `regras = regras_sinasc()`.
+#' `regras = regras_sinasc()`; para tuberculose, `regras = regras_sinan_tb()`.
 #'
 #' Nomes de coluna em minúsculas são aceitos. Colunas lidas como número também,
 #' mas prefira ler tudo como texto: na idade do SIM, por exemplo, o número 9
@@ -20,8 +20,8 @@
 #'   O padrão, `NULL`, calcula para o conjunto todo.
 #' @param campos Campos a avaliar. O padrão usa todos os campos de `regras`
 #'   presentes em `dados`.
-#' @param regras Tabela de regras: [regras_sim()], [regras_sinasc()] ou outra no
-#'   mesmo formato.
+#' @param regras Tabela de regras: [regras_sim()], [regras_sinasc()],
+#'   [regras_sinan_tb()] ou outra no mesmo formato.
 #'
 #' @return Um `data.frame` com uma linha por grupo e campo:
 #'
@@ -175,7 +175,7 @@ causas_mal_definidas <- function(dados, por = NULL, causa = "CAUSABAS") {
 #'
 #' @param data Vetor com a data no formato do DATASUS, `ddmmaaaa`, como texto
 #'   ou número. O zero à esquerda perdido (`1022020`) é reposto. Também aceita
-#'   `Date`.
+#'   `Date` e texto como `2022-01-31`.
 #' @return Vetor de inteiros; `NA` quando a data não é válida.
 #' @export
 #' @examples
@@ -190,6 +190,8 @@ ler_data <- function(data) {
   }
   por_valor(limpar(data), function(x) {
     x <- sub("^([0-9]{7})$", "0\\1", x)
+    iso <- grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", x)
+    x[iso] <- paste0(substr(x[iso], 9, 10), substr(x[iso], 6, 7), substr(x[iso], 1, 4))
     x[!grepl("^[0-9]{8}$", x)] <- NA
     as.Date(x, "%d%m%Y")
   })
@@ -263,20 +265,48 @@ achar_colunas <- function(dados, campos) {
   dados
 }
 
-sistema_das_regras <- function(regras) {
-  if ("LOCNASC" %in% regras$campo) "SINASC" else "SIM"
+# Colunas que só existem em um dos sistemas
+marcas <- list(
+  "SIM" = "TIPOBITO",
+  "SINASC" = c("LOCNASC", "CODMUNNASC"),
+  "SINAN-TB" = c("SITUA_ENCE", "BACILOSC_E")
+)
+
+regras_do_sistema <- function(sistema) {
+  switch(sistema, "SIM" = regras_sim(), "SINASC" = regras_sinasc(), "SINAN-TB" = regras_sinan_tb())
 }
 
-# Regra de um sistema com dados do outro daria número errado sem avisar
+# Sistemas que mais combinam com a tabela de regras; pode haver empate quando
+# ela tem poucos campos
+sistemas_das_regras <- function(regras) {
+  iguais <- vapply(names(marcas), function(sistema) {
+    sum(regras$campo %in% regras_do_sistema(sistema)$campo)
+  }, integer(1))
+  names(marcas)[iguais == max(iguais)]
+}
+
+# O sistema dos dados, ou NA se as colunas não decidem
+sistema_dos_dados <- function(dados) {
+  tem <- vapply(marcas, function(x) any(x %in% toupper(names(dados))), logical(1))
+  if (sum(tem) == 1) names(marcas)[tem] else NA_character_
+}
+
+# Regra de um sistema com dados do outro daria número errado sem avisar.
+# Devolve o sistema em uso.
 conferir_sistema <- function(dados, regras) {
-  colunas <- toupper(names(dados))
-  if (sistema_das_regras(regras) == "SINASC") {
-    if ("TIPOBITO" %in% colunas && !any(c("LOCNASC", "CODMUNNASC") %in% colunas)) {
-      stop("Os dados parecem do SIM. Use `regras = regras_sim()` ou `sistema = \"SIM\"`.", call. = FALSE)
-    }
-  } else if (!"TIPOBITO" %in% colunas && any(c("LOCNASC", "CODMUNNASC") %in% colunas)) {
-    stop("Os dados parecem do SINASC. Use `regras = regras_sinasc()` ou `sistema = \"SINASC\"`.", call. = FALSE)
+  das_regras <- sistemas_das_regras(regras)
+  dos_dados <- sistema_dos_dados(dados)
+  if (is.na(dos_dados)) {
+    return(das_regras[1])
   }
+  if (!dos_dados %in% das_regras) {
+    funcao <- c("SIM" = "regras_sim()", "SINASC" = "regras_sinasc()", "SINAN-TB" = "regras_sinan_tb()")
+    stop("Os dados parecem do ", dos_dados, ". Use `regras = ", funcao[[dos_dados]],
+      "` ou `sistema = \"", dos_dados, "\"`.",
+      call. = FALSE
+    )
+  }
+  dos_dados
 }
 
 exigir_colunas <- function(dados, colunas) {
@@ -308,11 +338,11 @@ conferir_regras <- function(regras) {
 
 # Dados já rotulados dariam resultado errado sem avisar
 conferir_codigos <- function(dados) {
-  for (campo in intersect(c("SEXO", "TIPOBITO", "RACACOR", "PARTO"), names(dados))) {
+  for (campo in intersect(c("SEXO", "TIPOBITO", "RACACOR", "PARTO", "CS_SEXO", "CS_RACA", "FORMA", "HIV"), names(dados))) {
     valor <- limpar(dados[[campo]])
     if (any(nchar(unique(valor)) > 1, na.rm = TRUE)) {
       stop("`", campo, "` tem r\u00f3tulos em vez de c\u00f3digos. ",
-        "Use os dados originais do DATASUS, antes de process_sim() ou process_sinasc().",
+        "Use os dados originais do DATASUS, antes de process_sim() ou fun\u00e7\u00f5es parecidas.",
         call. = FALSE
       )
     }

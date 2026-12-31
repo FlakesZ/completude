@@ -7,8 +7,12 @@
 #' Uma contradição mostra que há erro em um dos campos, mas não diz em qual.
 #' Campos vazios ou ignorados não contam como contradição.
 #'
+#' Os arquivos públicos do SIM e do SINASC já saem do DATASUS com boa parte
+#' dessas contradições corrigida. A função rende mais em bases locais, antes do
+#' envio, e no SINAN.
+#'
 #' @inheritParams completude
-#' @param sistema `"SIM"` ou `"SINASC"`.
+#' @param sistema `"SIM"`, `"SINASC"` ou `"SINAN-TB"`.
 #' @param regras Nomes das regras a usar, da coluna `regra` de
 #'   [regras_inconsistencia()]. O padrão usa todas as que têm as colunas
 #'   necessárias em `dados` e avisa quais ficaram de fora.
@@ -23,7 +27,7 @@
 #' @examples
 #' inconsistencias(sim_exemplo)
 #' inconsistencias(sinasc_exemplo, sistema = "SINASC")
-inconsistencias <- function(dados, por = NULL, sistema = c("SIM", "SINASC"),
+inconsistencias <- function(dados, por = NULL, sistema = c("SIM", "SINASC", "SINAN-TB"),
                             regras = NULL) {
   sistema <- match.arg(sistema)
   preparado <- preparar_inconsistencias(dados, por, sistema, regras)
@@ -55,7 +59,7 @@ inconsistencias <- function(dados, por = NULL, sistema = c("SIM", "SINASC"),
 #' @examples
 #' x <- registros_inconsistentes(sinasc_exemplo, "vaginal_com_cesarea", "SINASC")
 #' sinasc_exemplo[x, c("PARTO", "STCESPARTO")]
-registros_inconsistentes <- function(dados, regra, sistema = c("SIM", "SINASC")) {
+registros_inconsistentes <- function(dados, regra, sistema = c("SIM", "SINASC", "SINAN-TB")) {
   sistema <- match.arg(sistema)
   if (!is.character(regra) || length(regra) != 1) {
     stop("`regra` precisa ser o nome de uma regra.", call. = FALSE)
@@ -80,11 +84,12 @@ registros_inconsistentes <- function(dados, regra, sistema = c("SIM", "SINASC"))
 #' Declaração de Óbito. 4ª ed. Brasília, 2011.
 #' <https://www.saude.pr.gov.br/sites/default/arquivos_restritos/files/documento/2020-04/manual_instr_preench_do_2011_jan.pdf>
 #'
-#' SINASC: os documentos citados em [regras_sinasc()].
+#' SINASC e SINAN: os documentos citados em [regras_sinasc()] e
+#' [regras_sinan_tb()].
 #' @export
 #' @examples
 #' regras_inconsistencia("SIM")[c("regra", "descricao")]
-regras_inconsistencia <- function(sistema = c("SIM", "SINASC")) {
+regras_inconsistencia <- function(sistema = c("SIM", "SINASC", "SINAN-TB")) {
   sistema <- match.arg(sistema)
   linha <- function(regra, descricao, colunas, origem, fonte) {
     data.frame(regra, descricao, colunas, origem, fonte)
@@ -116,6 +121,46 @@ regras_inconsistencia <- function(sistema = c("SIM", "SINASC")) {
         "SERIESCMAE s\u00f3 se preenche quando ESCMAE2010 \u00e9 1, 2 ou 3")
     ))
   }
+  if (sistema == "SINAN-TB") {
+    return(rbind(
+      linha("pulmonar_com_local_extra", "Forma pulmonar com localiza\u00e7\u00e3o extrapulmonar",
+        "FORMA|EXTRAPU1_N", "dicionario",
+        "Campo 36 desabilitado quando FORMA \u00e9 1"),
+      linha("extrapulmonar_com_baciloscopia", "Forma extrapulmonar com baciloscopia de escarro positiva",
+        "FORMA|BACILOSC_E", "dicionario",
+        "Campo 38: baciloscopia positiva requer forma pulmonar"),
+      linha("aids_sem_hiv", "Aids com HIV negativo, em andamento ou n\u00e3o realizado",
+        "AGRAVAIDS|HIV", "dicionario",
+        "Campo 37: com aids, HIV \u00e9 preenchido com 1"),
+      linha("antirretroviral_sem_hiv", "Resposta sobre antirretroviral sem HIV positivo",
+        "HIV|ANT_RETRO", "dicionario",
+        "Campo 41 desabilitado quando HIV \u00e9 2, 3 ou 4"),
+      linha("sensibilidade_sem_cultura", "Resultado de teste de sensibilidade sem cultura positiva",
+        "CULTURA_ES|TEST_SENSI", "dicionario",
+        "Campo 43: cultura positiva habilita o campo 45"),
+      linha("resistente_sem_tbdr", "Resist\u00eancia no teste de sensibilidade sem encerramento por TB-DR",
+        "TEST_SENSI|SITUA_ENCE", "dicionario",
+        "Campo 45: com 1, 2 ou 3, o encerramento \u00e9 7"),
+      linha("pos_obito_sem_obito", "Entrada p\u00f3s-\u00f3bito com encerramento diferente de \u00f3bito",
+        "TRATAMENTO|SITUA_ENCE", "dicionario",
+        "Campo 32: com 6, o encerramento s\u00f3 pode ser 3 ou 4"),
+      linha("transferencia_sem_encerramento", "Tipo de transfer\u00eancia em caso n\u00e3o encerrado por transfer\u00eancia",
+        "SITUA_ENCE|TRANSF", "dicionario",
+        "Campo 62: a op\u00e7\u00e3o 5 habilita o campo 63"),
+      linha("encerramento_antes_notificacao", "Encerramento antes da notifica\u00e7\u00e3o",
+        "DT_NOTIFIC|DT_ENCERRA", "dicionario",
+        "Campo 66: encerramento igual ou posterior \u00e0 notifica\u00e7\u00e3o"),
+      linha("tratamento_antes_diagnostico", "In\u00edcio do tratamento antes do diagn\u00f3stico",
+        "DT_DIAG|DT_INIC_TR", "dicionario",
+        "Campo 46: in\u00edcio igual ou posterior ao diagn\u00f3stico"),
+      linha("contatos_examinados_a_mais", "Mais contatos examinados do que identificados",
+        "NU_CONTATO|NU_COMU_EX", "dicionario",
+        "Campo 61: examinados at\u00e9 o total de identificados"),
+      linha("homem_gestante", "Gesta\u00e7\u00e3o em homem",
+        "CS_SEXO|CS_GESTANT", "manual",
+        "Campo 12: no sexo masculino, o sistema marca 5 ou 6")
+    ))
+  }
   rbind(
     linha("vaginal_com_cesarea", "Parto vaginal com resposta sobre ces\u00e1rea",
       "PARTO|STCESPARTO", "manual",
@@ -140,7 +185,7 @@ regras_inconsistencia <- function(sistema = c("SIM", "SINASC")) {
 
 preparar_inconsistencias <- function(dados, por, sistema, regras) {
   conferir_dados(dados, por)
-  conferir_sistema(dados, if (sistema == "SIM") regras_sim() else regras_sinasc())
+  conferir_sistema(dados, regras_do_sistema(sistema))
   tabela <- regras_inconsistencia(sistema)
   if (!is.null(regras)) {
     estranhas <- setdiff(regras, tabela$regra)
@@ -250,6 +295,41 @@ testes_inconsistencia <- list(
     mes_sem_prenatal = function(d) {
       mes <- inteiro(informado(d, "MESPRENAT", regras_sinasc()))
       so_quando(ler_campo(d, "CONSULTAS") == "1", !is.na(mes) & mes > 0)
+    }
+  ),
+  "SINAN-TB" = list(
+    pulmonar_com_local_extra = function(d) {
+      so_quando(ler_campo(d, "FORMA") == "1", !is.na(ler_campo(d, "EXTRAPU1_N")))
+    },
+    extrapulmonar_com_baciloscopia = function(d) {
+      so_quando(ler_campo(d, "FORMA") == "2", entre(ler_campo(d, "BACILOSC_E"), "1", c("2", "3", "4")))
+    },
+    aids_sem_hiv = function(d) {
+      so_quando(ler_campo(d, "AGRAVAIDS") == "1", entre(ler_campo(d, "HIV"), c("2", "3", "4"), "1"))
+    },
+    antirretroviral_sem_hiv = function(d) {
+      so_quando(ler_campo(d, "HIV") %in% c("2", "3", "4"), ler_campo(d, "ANT_RETRO") %in% c("1", "2"))
+    },
+    sensibilidade_sem_cultura = function(d) {
+      so_quando(ler_campo(d, "CULTURA_ES") %in% c("2", "3", "4"), ler_campo(d, "TEST_SENSI") %in% as.character(1:5))
+    },
+    resistente_sem_tbdr = function(d) {
+      so_quando(ler_campo(d, "TEST_SENSI") %in% c("1", "2", "3"), ler_campo(d, "SITUA_ENCE") != "7")
+    },
+    pos_obito_sem_obito = function(d) {
+      so_quando(ler_campo(d, "TRATAMENTO") == "6" & !is.na(ler_campo(d, "SITUA_ENCE")), !ler_campo(d, "SITUA_ENCE") %in% c("3", "4"))
+    },
+    transferencia_sem_encerramento = function(d) {
+      encerramento <- ler_campo(d, "SITUA_ENCE")
+      so_quando(!is.na(encerramento) & encerramento != "5", ler_campo(d, "TRANSF") %in% as.character(1:4))
+    },
+    encerramento_antes_notificacao = function(d) ler_data(d$DT_ENCERRA) < ler_data(d$DT_NOTIFIC),
+    tratamento_antes_diagnostico = function(d) ler_data(d$DT_INIC_TR) < ler_data(d$DT_DIAG),
+    contatos_examinados_a_mais = function(d) {
+      inteiro(ler_campo(d, "NU_COMU_EX")) > inteiro(ler_campo(d, "NU_CONTATO"))
+    },
+    homem_gestante = function(d) {
+      so_quando(!eh_mulher(ler_campo(d, "CS_SEXO")), ler_campo(d, "CS_GESTANT") %in% as.character(1:4))
     }
   )
 )

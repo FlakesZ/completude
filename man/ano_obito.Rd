@@ -9,7 +9,7 @@ ano_obito(data)
 \arguments{
 \item{data}{Vetor com a data no formato do DATASUS, \code{ddmmaaaa}, como texto
 ou número. O zero à esquerda perdido (\code{1022020}) é reposto. Também aceita
-\code{Date}.}
+\code{Date} e texto como \code{2022-01-31}.}
 }
 \value{
 Vetor de inteiros; \code{NA} quando a data não é válida.

@@ -21,3 +21,14 @@
 #'   [regras_sinasc()], todos como texto e com os códigos do SINASC.
 #' @source `data-raw/sinasc_exemplo.R`, no repositório do pacote.
 "sinasc_exemplo"
+
+#' Notificações fictícias de tuberculose no formato do SINAN
+#'
+#' Mil notificações **inventadas**, sorteadas por script, para exemplos e testes.
+#' As porcentagens não descrevem lugar nem ano nenhum. Alguns registros têm
+#' contradições de propósito, para os exemplos de [inconsistencias()].
+#'
+#' @format `data.frame` com 1.000 linhas, com os campos de [regras_sinan_tb()] e
+#'   as datas, todos como texto e com os códigos do SINAN.
+#' @source `data-raw/sinan_tb_exemplo.R`, no repositório do pacote.
+"sinan_tb_exemplo"

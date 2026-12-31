@@ -41,8 +41,9 @@ exige escrever o número de semanas quando a data da última menstruação é
 ignorada, então um vazio pode ser de quem tinha essa data. Veja também
 \code{GESTACAO}.
 
-\code{QTDFILVIVO} e \code{QTDFILMORT} ficaram de fora: os documentos não dão código de
-ignorado e não dá para separar vazio de zero.
+Em \code{QTDFILVIVO} e \code{QTDFILMORT}, o manual (p. 31) manda escrever 00 quando não
+há filhos e dois traços quando não se sabe. Por isso, vazio conta como falta.
+O 99 como ignorado é do pacote.
 
 Muitos campos, como \code{ESCMAE2010}, \code{SEMAGESTAC} e \code{STCESPARTO}, não existem
 nos arquivos mais antigos. Se você juntar anos em uma tabela só, os

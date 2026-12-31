@@ -2,7 +2,7 @@
 % Please edit documentation in R/completude.R
 \name{completude}
 \alias{completude}
-\title{Incompletude dos campos do SIM ou do SINASC}
+\title{Incompletude dos campos do SIM, do SINASC ou do SINAN}
 \usage{
 completude(dados, por = NULL, campos = NULL, regras = regras_sim())
 }
@@ -15,8 +15,8 @@ O padrão, \code{NULL}, calcula para o conjunto todo.}
 \item{campos}{Campos a avaliar. O padrão usa todos os campos de \code{regras}
 presentes em \code{dados}.}
 
-\item{regras}{Tabela de regras: \code{\link[=regras_sim]{regras_sim()}}, \code{\link[=regras_sinasc]{regras_sinasc()}} ou outra no
-mesmo formato.}
+\item{regras}{Tabela de regras: \code{\link[=regras_sim]{regras_sim()}}, \code{\link[=regras_sinasc]{regras_sinasc()}},
+\code{\link[=regras_sinan_tb]{regras_sinan_tb()}} ou outra no mesmo formato.}
 }
 \value{
 Um \code{data.frame} com uma linha por grupo e campo:
@@ -42,7 +42,7 @@ rotulados (por exemplo, por \code{microdatasus::process_sim()}) não servem,
 porque neles o ignorado já virou \code{NA}.
 
 O padrão são as regras do SIM. Para nascidos vivos, use
-\code{regras = regras_sinasc()}.
+\code{regras = regras_sinasc()}; para tuberculose, \code{regras = regras_sinan_tb()}.
 
 Nomes de coluna em minúsculas são aceitos. Colunas lidas como número também,
 mas prefira ler tudo como texto: na idade do SIM, por exemplo, o número 9

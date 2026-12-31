@@ -3,9 +3,9 @@
 \docType{package}
 \name{completude-package}
 \alias{completude-package}
-\title{completude: Qualidade do Preenchimento de Dados do SIM e do SINASC}
+\title{completude: Qualidade do Preenchimento de Dados do SIM, SINASC e SINAN}
 \description{
-Mede a qualidade do preenchimento dos microdados do Sistema de Informações sobre Mortalidade (SIM) e do Sistema de Informações sobre Nascidos Vivos (SINASC). Calcula a incompletude de cada campo, separando vazio de ignorado e contando só os registros em que o campo se aplica, classifica o resultado na escala de Romero e Cunha, conta contradições entre campos e calcula a proporção de causas mal definidas. Trabalha com arquivos já baixados.
+Mede a qualidade do preenchimento dos microdados de saúde do Brasil: Sistema de Informações sobre Mortalidade (SIM), Sistema de Informações sobre Nascidos Vivos (SINASC) e notificações de tuberculose do Sistema de Informação de Agravos de Notificação (SINAN). Calcula a incompletude de cada campo, separando vazio de ignorado e contando só os registros em que o campo se aplica, classifica o resultado na escala de Romero e Cunha (2006) \doi{10.1590/S0102-311X2006000300022}, conta contradições entre campos e calcula a proporção de causas mal definidas. Trabalha com arquivos já baixados.
 }
 \seealso{
 Useful links:
@@ -16,7 +16,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Walis Martins Ribeiro Junior \email{163164177+FlakesZ@users.noreply.github.com} [copyright holder]
+\strong{Maintainer}: Walis Martins Ribeiro Junior \email{walismartins71@gmail.com} [copyright holder]
 
 }
 \keyword{internal}

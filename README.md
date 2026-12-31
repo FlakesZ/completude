@@ -1,8 +1,8 @@
 # completude
 
-Mede a qualidade do preenchimento dos microdados do Sistema de Informações sobre Mortalidade (SIM) e do Sistema de Informações sobre Nascidos Vivos (SINASC).
+Mede a qualidade do preenchimento dos microdados do Sistema de Informações sobre Mortalidade (SIM), do Sistema de Informações sobre Nascidos Vivos (SINASC) e das notificações de tuberculose do SINAN.
 
-*R package that measures how completely fields are filled in Brazilian mortality (SIM) and live birth (SINASC) microdata, counting only the records each field applies to.*
+*R package that measures how completely fields are filled in Brazilian mortality (SIM), live birth (SINASC) and tuberculosis (SINAN) microdata, counting only the records each field applies to.*
 
 ## Por que um pacote para isso
 
@@ -44,6 +44,13 @@ Para nascidos vivos, troque as regras:
 completude(sinasc, regras = regras_sinasc())
 inconsistencias(sinasc, sistema = "SINASC")
 relatorio_qualidade(sinasc, "nascidos.html", regras = regras_sinasc())
+```
+
+Para tuberculose (arquivos `TUBEBR*.dbc` do SINAN):
+
+```r
+completude(tb, regras = regras_sinan_tb())
+inconsistencias(tb, sistema = "SINAN-TB")
 ```
 
 Com os dados fictícios que vêm no pacote:
@@ -93,18 +100,18 @@ sinasc_exemplo[x, ]
 | `inconsistencias()` | Contradições entre campos, por regra e grupo |
 | `registros_inconsistentes()` | Quais registros têm a contradição |
 | `grafico_completude()` | Barras por campo ou mapa de calor por grupo |
-| `regras_sim()`, `regras_sinasc()` | As tabelas de regras |
+| `regras_sim()`, `regras_sinasc()`, `regras_sinan_tb()` | As tabelas de regras |
 | `regras_inconsistencia()` | As contradições procuradas e a fonte de cada uma |
 | `ano_obito()` | Ano a partir da data do óbito ou do nascimento |
 
 ## Limites
 
-- Só SIM e SINASC. No SIM, só CID-10 (óbitos a partir de 1996).
-- As contradições são só as que têm regra escrita ou são evidentes. Um campo preenchido e sem contradição ainda pode estar errado.
+- Só SIM, SINASC e, no SINAN, só tuberculose. No SIM, só CID-10 (óbitos a partir de 1996).
+- As contradições são só as que têm regra escrita ou são evidentes. Os arquivos públicos do SIM e do SINASC já saem do DATASUS com boa parte delas corrigida; a função rende mais em bases locais e no SINAN. Um campo preenchido e sem contradição ainda pode estar errado.
 - Campos criados depois, como `ESC2010`, aparecem vazios nos anos em que não existiam.
 - Causas mal definidas são só uma parte dos códigos *garbage*.
 - Algumas regras são definição do pacote, porque o dicionário oficial não as traz. A coluna `origem` das tabelas de regras mostra quais.
-- Filhos vivos e mortos (`QTDFILVIVO`, `QTDFILMORT`) ficaram de fora: no SIM não está claro se "9" quer dizer nove ou ignorado, e no SINASC os documentos não dão código de ignorado.
+- No SINAN, exame não realizado conta como preenchido: a ficha diz o que aconteceu.
 
 ## Licença
 

@@ -12,7 +12,8 @@
 #' - `mulher_10_49`: mulheres de 10 a 49 anos;
 #' - `causa_externa`: causa básica com código V, W, X ou Y da CID-10.
 #'
-#' As condições do SINASC, em [regras_sinasc()], também podem ser usadas.
+#' As condições de [regras_sinasc()] e [regras_sinan_tb()] também podem ser
+#' usadas.
 #'
 #' Em `ignorado`, `UF0000` é um modelo, não um código: vale para qualquer
 #' município terminado em 0000 depois da UF, como `310000`.
@@ -32,6 +33,10 @@
 #' Também são do pacote os códigos de ignorado que o dicionário não traz: 000 e
 #' 999 na idade, 0 e 99 na idade da mãe, 99 em semanas de gestação e 0 e 9999 no
 #' peso. A condição desses campos vem dos documentos.
+#'
+#' Em `QTDFILVIVO` e `QTDFILMORT`, o dicionário diz "9 - ignorado", mas o campo
+#' tem dois dígitos. Nos arquivos de Minas Gerais de 2022, tanto 09 quanto 99
+#' aparecem, e 99 é bem mais comum. Aqui, 09 são nove filhos e 99 é ignorado.
 #'
 #' @return Um `data.frame` com uma linha por campo e as colunas `campo`,
 #'   `rotulo`, `ignorado` e `valido` (códigos separados por `|`; vazio quando
@@ -75,6 +80,8 @@ regras_sim <- function() {
     linha("ESCMAE", "Escolaridade da m\u00e3e (anos)", "9", "1|2|3|4|5", "fetal_ou_menor_1", "manual"),
     linha("ESCMAE2010", "Escolaridade da m\u00e3e (n\u00edvel)", "9", "0|1|2|3|4|5", "fetal_ou_menor_1", "manual"),
     linha("OCUPMAE", "Ocupa\u00e7\u00e3o da m\u00e3e", "", "", "fetal_ou_menor_1", "manual"),
+    linha("QTDFILVIVO", "Filhos vivos", "99", "", "fetal_ou_menor_1", "pacote"),
+    linha("QTDFILMORT", "Filhos mortos e perdas", "99", "", "fetal_ou_menor_1", "pacote"),
     linha("GRAVIDEZ", "Tipo de gravidez", "9", "1|2|3", "fetal_ou_menor_1", "manual"),
     linha("SEMAGESTAC", "Semanas de gesta\u00e7\u00e3o", "9|99", "", "fetal_ou_menor_1", "pacote"),
     linha("PARTO", "Tipo de parto", "9", "1|2", "fetal_ou_menor_1", "manual"),
@@ -98,7 +105,16 @@ colunas_da_condicao <- list(
   mae_com_serie = "ESCMAE2010",
   com_prenatal = "CONSULTAS",
   parto_cesareo = "PARTO",
-  com_anomalia = "IDANOMAL"
+  com_anomalia = "IDANOMAL",
+  sete_anos = "NU_IDADE_N",
+  mulher_7_anos = c("CS_SEXO", "NU_IDADE_N"),
+  forma_pulmonar = "FORMA",
+  forma_extrapulmonar = "FORMA",
+  hiv_positivo = "HIV",
+  cultura_positiva = "CULTURA_ES",
+  sem_pos_obito = "TRATAMENTO",
+  encerrado = "SITUA_ENCE",
+  encerrado_transferencia = "SITUA_ENCE"
 )
 
 # TRUE, FALSE ou NA (não dá para saber) para cada registro
@@ -119,7 +135,17 @@ condicao_se_aplica <- function(dados, aplica) {
     mae_com_serie = entre(campo("ESCMAE2010"), c("1", "2", "3"), c("0", "4", "5")),
     com_prenatal = entre(campo("CONSULTAS"), c("2", "3", "4"), "1"),
     parto_cesareo = entre(campo("PARTO"), "2", "1"),
-    com_anomalia = entre(campo("IDANOMAL"), "1", "2")
+    com_anomalia = entre(campo("IDANOMAL"), "1", "2"),
+    sete_anos = idade_sinan(dados$NU_IDADE_N) >= 7,
+    mulher_7_anos = eh_mulher(campo("CS_SEXO")) & idade_sinan(dados$NU_IDADE_N) >= 7,
+    forma_pulmonar = entre(campo("FORMA"), c("1", "3"), "2"),
+    forma_extrapulmonar = entre(campo("FORMA"), c("2", "3"), "1"),
+    hiv_positivo = entre(campo("HIV"), "1", c("2", "3", "4")),
+    cultura_positiva = entre(campo("CULTURA_ES"), "1", c("2", "3", "4")),
+    # Entrada desconhecida (4) não é pós-óbito
+    sem_pos_obito = entre(campo("TRATAMENTO"), as.character(1:5), "6"),
+    encerrado = !is.na(campo("SITUA_ENCE")),
+    encerrado_transferencia = campo("SITUA_ENCE") %in% "5"
   )
 }
 
@@ -146,6 +172,14 @@ idade_em_anos <- function(idade) {
   })
 }
 
+# Idade do SINAN: o primeiro dígito é a unidade (1 hora, 2 dia, 3 mês, 4 ano)
+idade_sinan <- function(idade) {
+  por_valor(limpar(idade), function(x) {
+    x[!grepl("^[1-4][0-9]{3}$", x)] <- NA
+    ifelse(substr(x, 1, 1) == "4", as.integer(substr(x, 2, 4)), 0L)
+  })
+}
+
 ler_campo <- function(dados, campo) {
   if (campo == "IDADE") ler_idade(dados[[campo]]) else limpar(dados[[campo]])
 }
@@ -165,7 +199,7 @@ ler_idade <- function(idade) {
   })
 }
 
-# Texto sem espaços; vazio vira NA
+# Texto sem espaços; vazio vira NA. O SINAN também usa um ponto como vazio.
 limpar <- function(x) {
   por_valor(x, function(x) {
     # as.character(500000) daria "5e+05"
@@ -173,7 +207,7 @@ limpar <- function(x) {
       x <- ifelse(is.na(x), NA, formatC(x, format = "fg", digits = 15))
     }
     x <- trimws(as.character(x))
-    x[!is.na(x) & x == ""] <- NA
+    x[x %in% c("", ".")] <- NA
     x
   })
 }

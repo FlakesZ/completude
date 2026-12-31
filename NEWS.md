@@ -1,7 +1,22 @@
-# completude (em desenvolvimento)
+# completude 0.3.0
 
+## Novidades
+
+* `regras_sinan_tb()`: regras para as notificações de tuberculose do SINAN. Use
+  em `completude(dados, regras = regras_sinan_tb())` e em
+  `relatorio_qualidade()`.
+* `inconsistencias(dados, sistema = "SINAN-TB")`: 12 contradições, quase todas do
+  dicionário oficial.
+* `QTDFILVIVO` e `QTDFILMORT` entram no SIM e no SINASC.
+* `sinan_tb_exemplo`: notificações fictícias.
 * A faixa de 10 a 49 anos de `TPMORTEOCO` passa a ter origem `portaria`
   (Portaria 1.119/2008 do Ministério da Saúde). Os números não mudam.
+
+## Correções
+
+* Um ponto sozinho, que o SINAN usa em alguns campos, conta como vazio.
+* Datas como `2022-01-31`, que o read.dbc devolve no SINAN, são aceitas.
+* Tabela de regras com poucos campos do SINASC era tomada como do SIM.
 
 # completude 0.2.0
 

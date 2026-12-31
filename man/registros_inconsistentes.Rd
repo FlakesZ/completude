@@ -4,14 +4,18 @@
 \alias{registros_inconsistentes}
 \title{Marca os registros com uma contradição}
 \usage{
-registros_inconsistentes(dados, regra, sistema = c("SIM", "SINASC"))
+registros_inconsistentes(
+  dados,
+  regra,
+  sistema = c("SIM", "SINASC", "SINAN-TB")
+)
 }
 \arguments{
 \item{dados}{\code{data.frame} com os microdados.}
 
 \item{regra}{Nome de uma regra de \code{\link[=regras_inconsistencia]{regras_inconsistencia()}}.}
 
-\item{sistema}{\code{"SIM"} ou \code{"SINASC"}.}
+\item{sistema}{\code{"SIM"}, \code{"SINASC"} ou \code{"SINAN-TB"}.}
 }
 \value{
 Vetor lógico com um valor por linha de \code{dados}, sem \code{NA}.
